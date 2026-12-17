@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#4DB6AC</color>
+    <color name="on_primary">#00201B</color>
+    <color name="primary_container">#0B4A40</color>
+    <color name="on_primary_container">#C8EEE4</color>
+
+    <color name="background">#101413</color>
+    <color name="surface">#191C1B</color>
+    <color name="on_surface">#E1E3E1</color>
+    <color name="on_surface_variant">#C3C8C5</color>
+    <color name="outline_variant">#434846</color>
+
+    <color name="income">#6FD08C</color>
+    <color name="expense">#FFB4AB</color>
+    <color name="warning">#FFC46B</color>
+    <color name="muted">#9AA09E</color>
+
+    <color name="chart_1">#4DB6AC</color>
+    <color name="chart_2">#64B5F6</color>
+    <color name="chart_3">#FFCA28</color>
+    <color name="chart_4">#CE93D8</color>
+    <color name="chart_5">#FF8A65</color>
+    <color name="chart_6">#90A4AE</color>
+</resources>

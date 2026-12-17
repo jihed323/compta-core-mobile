@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+# Contient l'identifiant de votre projet Firebase : à ne pas publier dans un dépôt public
+/app/google-services.json
+.firebase/
+firebase-debug.log
+*.jks
+*.keystore

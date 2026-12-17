@@ -1,0 +1,3 @@
+{
+  "_comment": "Exemple de structure uniquement. Téléchargez le VRAI fichier depuis la console Firebase (Paramètres du projet > Vos applications > google-services.json) et enregistrez-le sous app/google-services.json."
+}

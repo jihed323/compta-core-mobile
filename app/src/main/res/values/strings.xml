@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Compta-Core</string>
+
+    <!-- Actions communes -->
+    <string name="action_cancel">Annuler</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="none_option">— Aucun —</string>
+    <string name="search_hint">Rechercher</string>
+    <string name="offline_banner">Hors ligne : vos modifications seront synchronisées au retour du réseau</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Accueil</string>
+    <string name="nav_transactions">Opérations</string>
+    <string name="nav_invoices">Factures</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_more">Plus</string>
+
+    <!-- Connexion / inscription (F1) -->
+    <string name="login_subtitle_login">Connectez-vous pour gérer vos finances</string>
+    <string name="login_subtitle_register">Créez votre compte Compta-Core</string>
+    <string name="login_btn_login">Se connecter</string>
+    <string name="login_btn_register">Créer mon compte</string>
+    <string name="login_toggle_to_register">Pas encore de compte ? Créer un compte</string>
+    <string name="login_toggle_to_login">Déjà un compte ? Se connecter</string>
+    <string name="login_forgot">Mot de passe oublié ?</string>
+    <string name="field_full_name">Nom complet</string>
+    <string name="field_email">Adresse email</string>
+    <string name="field_password">Mot de passe</string>
+    <string name="msg_reset_sent">Si un compte existe pour cette adresse, un email de réinitialisation vient d’être envoyé.</string>
+
+    <!-- Vérification de l'email -->
+    <string name="verify_title">Vérifiez votre adresse email</string>
+    <string name="verify_message">Nous avons envoyé un lien de confirmation à l’adresse ci-dessous. Ouvrez-le, puis revenez ici. Cette étape protège votre entreprise : seules les adresses vérifiées peuvent accepter une invitation.</string>
+    <string name="verify_checked">J’ai confirmé mon email</string>
+    <string name="verify_resend">Renvoyer l’email</string>
+    <string name="verify_resend_wait">Renvoyer dans %1$d s</string>
+    <string name="verify_switch_account">Utiliser un autre compte</string>
+    <string name="msg_verification_sent">Email de vérification envoyé.</string>
+    <string name="msg_not_verified_yet">Votre adresse n’est pas encore confirmée.</string>
+
+    <!-- Choix de l'entreprise -->
+    <string name="ws_title">Mes entreprises</string>
+    <string name="ws_signed_in_as">Connecté en tant que %1$s</string>
+    <string name="ws_invitations">Invitations reçues</string>
+    <string name="ws_my_companies">Mes entreprises</string>
+    <string name="ws_none">Vous n’appartenez encore à aucune entreprise. Créez la vôtre, ou demandez à un gérant de vous inviter avec cette adresse email.</string>
+    <string name="ws_create">Créer une entreprise</string>
+    <string name="ws_create_title">Nouvelle entreprise</string>
+    <string name="ws_create_btn">Créer</string>
+    <string name="ws_refresh">Actualiser</string>
+    <string name="ws_suspended">Accès suspendu</string>
+    <string name="invite_accept">Accepter</string>
+    <string name="invite_info">Rôle : %1$s · invité par %2$s</string>
+    <string name="field_company_name">Nom de l’entreprise</string>
+    <string name="field_currency">Devise</string>
+    <string name="field_opening_balance">Solde d’ouverture (facultatif)</string>
+    <string name="field_opening_balance_help">Trésorerie disponible au démarrage de l’application</string>
+
+    <!-- Tableau de bord (F5) -->
+    <string name="dash_balance">Solde actuel</string>
+    <string name="dash_total_income">Total recettes</string>
+    <string name="dash_total_expense">Total dépenses</string>
+    <string name="dash_this_month">%1$s</string>
+    <string name="dash_income">Recettes</string>
+    <string name="dash_expense">Dépenses</string>
+    <string name="dash_net">Résultat</string>
+    <string name="dash_invoices">Factures en cours</string>
+    <string name="dash_receivable">À encaisser</string>
+    <string name="dash_payable">À payer</string>
+    <string name="dash_overdue">En retard</string>
+    <string name="dash_monthly_chart">Six derniers mois</string>
+    <string name="dash_by_category">Dépenses du mois par catégorie</string>
+    <string name="dash_no_data">Pas encore de données à afficher</string>
+    <string name="dash_others">Autres</string>
+    <string name="dash_recent">Dernières opérations</string>
+    <string name="dash_see_all">Tout voir</string>
+    <string name="dash_limit_note">Graphiques limités aux opérations les plus récentes.</string>
+    <plurals name="invoice_count">
+        <item quantity="one">%d facture</item>
+        <item quantity="other">%d factures</item>
+    </plurals>
+
+    <!-- Transactions (F2) et filtres (F7) -->
+    <string name="tx_add">Opération</string>
+    <string name="tx_new">Nouvelle opération</string>
+    <string name="tx_edit">Modifier l’opération</string>
+    <string name="tx_empty">Aucune opération pour ces critères.</string>
+    <string name="tx_limit_note">Affichage limité aux 500 opérations les plus récentes de la période.</string>
+    <string name="tx_delete_title">Supprimer l’opération ?</string>
+    <string name="tx_delete_message">Les totaux seront corrigés. Cette action est inscrite dans le journal d’audit.</string>
+    <string name="tx_created_by">Saisie par %1$s · %2$s</string>
+    <string name="tx_read_only">Saisie par %1$s : vous n’avez pas le droit de la modifier.</string>
+    <string name="tx_linked_invoice">Cette opération provient du paiement d’une facture. Pour la corriger, annulez le paiement depuis la facture.</string>
+    <string name="type_income">Recette</string>
+    <string name="type_expense">Dépense</string>
+    <string name="field_amount">Montant</string>
+    <string name="field_date">Date</string>
+    <string name="field_category">Catégorie</string>
+    <string name="field_contact">Client / fournisseur</string>
+    <string name="field_contact_optional">Client / fournisseur (facultatif)</string>
+    <string name="field_description">Description</string>
+    <string name="filter_all">Tout</string>
+    <string name="filter_all_categories">Toutes catégories</string>
+    <string name="filter_period">Période</string>
+    <string name="filter_category">Catégorie</string>
+    <string name="period_this_month">Ce mois-ci</string>
+    <string name="period_last_month">Mois dernier</string>
+    <string name="period_3_months">3 derniers mois</string>
+    <string name="period_this_year">Cette année</string>
+    <string name="period_all">Toute la période</string>
+    <string name="period_custom">Personnalisée…</string>
+
+    <!-- Export -->
+    <string name="export_csv">CSV</string>
+    <string name="export_empty">Rien à exporter avec ces filtres.</string>
+    <string name="export_share">Partager l’export</string>
+    <string name="export_subject">Opérations — %1$s</string>
+
+    <!-- Factures (F3) -->
+    <string name="invoice_title">Facture</string>
+    <string name="invoice_add">Facture</string>
+    <string name="invoice_new">Nouvelle facture</string>
+    <string name="invoice_edit">Modifier la facture</string>
+    <string name="invoice_empty">Aucune facture pour ces critères.</string>
+    <string name="invoice_summary">%1$s · total %2$s</string>
+    <string name="invoice_due_on">Échéance : %1$s</string>
+    <string name="invoice_type_client">Facture client</string>
+    <string name="invoice_type_supplier">Facture fournisseur</string>
+    <string name="invoice_to_collect">À encaisser auprès du client</string>
+    <string name="invoice_to_pay">À payer au fournisseur</string>
+    <string name="invoice_paid_on">Payée le</string>
+    <string name="invoice_payment_date">Date du paiement</string>
+    <string name="invoice_mark_paid">Marquer comme payée</string>
+    <string name="invoice_mark_collected">Marquer comme encaissée</string>
+    <string name="invoice_unpay">Annuler le paiement</string>
+    <string name="invoice_unpay_title">Annuler le paiement ?</string>
+    <string name="invoice_unpay_message">La facture repasse en attente et l’opération de trésorerie liée est supprimée.</string>
+    <string name="invoice_unpay_confirm">Annuler le paiement</string>
+    <string name="invoice_cancel">Annuler la facture</string>
+    <string name="invoice_cancel_title">Annuler cette facture ?</string>
+    <string name="invoice_cancel_message">Elle sera conservée dans la liste avec le statut « annulée » mais ne comptera plus dans les totaux.</string>
+    <string name="invoice_cancel_confirm">Annuler la facture</string>
+    <string name="invoice_delete_title">Supprimer la facture ?</string>
+    <string name="invoice_delete_message">La suppression est définitive. Elle est inscrite dans le journal d’audit.</string>
+    <string name="invoice_locked">Seule une facture en attente peut être modifiée.</string>
+    <string name="invoice_no_contact">Aucun contact de ce type : créez-en un dans l’onglet Contacts.</string>
+    <string name="invoice_attach_image">Joindre une image</string>
+    <string name="invoice_image_selected">Image sélectionnée</string>
+    <string name="invoice_image_present">Une image est déjà jointe</string>
+    <string name="invoice_view_image">Voir l’image de la facture</string>
+    <string name="status_pending">En attente</string>
+    <string name="status_overdue">En retard</string>
+    <string name="status_paid">Payée</string>
+    <string name="status_cancelled">Annulée</string>
+    <string name="field_invoice_number">Numéro de facture</string>
+    <string name="field_invoice_number_help">Laissez vide pour une numérotation automatique (FAC-année-0001)</string>
+    <string name="field_issue_date">Date d’émission</string>
+    <string name="field_due_date">Échéance</string>
+    <string name="field_notes">Notes</string>
+
+    <!-- Contacts (F4) -->
+    <string name="contact_client">Client</string>
+    <string name="contact_supplier">Fournisseur</string>
+    <string name="contact_clients">Clients</string>
+    <string name="contact_suppliers">Fournisseurs</string>
+    <string name="contact_add">Contact</string>
+    <string name="contact_new">Nouveau contact</string>
+    <string name="contact_edit">Fiche contact</string>
+    <string name="contact_empty">Aucun contact pour ces critères.</string>
+    <string name="contact_delete_title">Supprimer le contact ?</string>
+    <string name="contact_delete_message">Impossible si une facture est liée à ce contact.</string>
+    <string name="field_name">Nom</string>
+    <string name="field_phone">Téléphone</string>
+    <string name="field_address">Adresse</string>
+    <string name="field_tax_id">Matricule fiscal</string>
+
+    <!-- Profil et paramètres -->
+    <string name="more_company_section">Entreprise</string>
+    <string name="more_account_section">Compte</string>
+    <string name="more_company_info">Informations de l’entreprise</string>
+    <string name="more_team">Équipe et accès</string>
+    <string name="more_categories">Catégories</string>
+    <string name="more_audit">Journal d’audit</string>
+    <string name="more_switch_company">Changer d’entreprise</string>
+    <string name="more_leave">Quitter cette entreprise</string>
+    <string name="more_sign_out">Se déconnecter</string>
+    <string name="more_currency">Devise : %1$s</string>
+    <string name="more_version">Compta-Core version %1$s</string>
+    <string name="leave_title">Quitter l’entreprise ?</string>
+    <string name="leave_message">Vous perdrez l’accès à ses données. Un administrateur devra vous inviter à nouveau.</string>
+    <string name="leave_confirm">Quitter</string>
+    <string name="signout_title">Se déconnecter hors ligne ?</string>
+    <string name="signout_offline_warning">Vous êtes hors ligne : les modifications non synchronisées seront perdues à la déconnexion. Reconnectez-vous au réseau d’abord si possible.</string>
+    <string name="company_currency_fixed">Devise : %1$s (non modifiable : elle fixe l’échelle de tous les montants)</string>
+    <string name="recalc_section">Maintenance</string>
+    <string name="recalc_help">Recalcule les totaux recettes et dépenses à partir de toutes les opérations. À utiliser seulement si le solde semble incohérent.</string>
+    <string name="recalc_button">Recalculer les totaux</string>
+    <string name="recalc_title">Recalculer les totaux ?</string>
+    <string name="recalc_message">Les totaux sont recalculés sur le serveur à partir de toutes les opérations. Un réseau est nécessaire.</string>
+    <string name="recalc_confirm">Recalculer</string>
+    <string name="recalc_done">Totaux recalculés.</string>
+
+    <!-- Catégories -->
+    <string name="cat_add">Catégorie</string>
+    <string name="cat_new">Nouvelle catégorie</string>
+    <string name="cat_edit">Modifier la catégorie</string>
+    <string name="cat_empty">Aucune catégorie. Vous pouvez restaurer les catégories par défaut.</string>
+    <string name="cat_restore">Restaurer les catégories par défaut</string>
+    <string name="cat_restored">Catégories restaurées.</string>
+    <string name="cat_delete_title">Supprimer la catégorie ?</string>
+    <string name="cat_delete_message">Les opérations existantes gardent le nom de leur catégorie.</string>
+
+    <!-- Équipe -->
+    <string name="team_intro">Invitez vos collaborateurs par email. Chaque personne se connecte avec son propre compte et voit uniquement ce que son rôle autorise.</string>
+    <string name="team_members">Membres</string>
+    <string name="team_invitations">Invitations en attente</string>
+    <string name="team_invite">Inviter</string>
+    <string name="team_invite_title">Inviter un collaborateur</string>
+    <string name="team_invite_help">La personne verra l’invitation en se connectant avec cette adresse email (après l’avoir vérifiée). L’invitation expire au bout de 14 jours.</string>
+    <string name="team_invite_send">Envoyer</string>
+    <string name="team_invite_sent">Invitation créée. Prévenez la personne de se connecter avec cette adresse.</string>
+    <string name="team_invite_self">C’est votre propre adresse.</string>
+    <string name="team_invite_pending">Rôle : %1$s · expire le %2$s</string>
+    <string name="team_invite_expired">Rôle : %1$s · expirée</string>
+    <string name="team_revoke">Révoquer</string>
+    <string name="team_revoke_title">Révoquer l’invitation ?</string>
+    <string name="team_revoke_message">La personne ne pourra plus l’accepter.</string>
+    <string name="team_self_hint">C’est vous. Pour quitter l’entreprise, utilisez l’onglet Plus.</string>
+    <string name="team_cannot_manage">Votre rôle ne permet pas de gérer ce membre.</string>
+    <string name="team_change_role">Changer le rôle</string>
+    <string name="team_suspend">Suspendre l’accès</string>
+    <string name="team_reactivate">Réactiver l’accès</string>
+    <string name="team_remove">Retirer de l’entreprise</string>
+    <string name="team_remove_title">Retirer ce membre ?</string>
+    <string name="team_remove_message">%1$s perdra l’accès à l’entreprise. Ses saisies et l’historique sont conservés.</string>
+    <string name="team_transfer">Transférer la propriété</string>
+    <string name="team_transfer_title">Transférer la propriété ?</string>
+    <string name="team_transfer_message">%1$s deviendra gérant de l’entreprise et vous deviendrez administrateur. Seul le nouveau gérant pourra annuler ce transfert.</string>
+    <string name="team_transfer_confirm">Transférer</string>
+    <string name="team_transferred">Propriété transférée.</string>
+    <string name="field_role">Rôle</string>
+
+    <!-- Rôles -->
+    <string name="role_owner">Gérant</string>
+    <string name="role_admin">Administrateur</string>
+    <string name="role_employee">Employé</string>
+    <string name="role_accountant">Comptable</string>
+    <string name="role_owner_desc">Contrôle total de l’entreprise, y compris le transfert de propriété.</string>
+    <string name="role_admin_desc">Gère l’équipe, les opérations, les factures, les catégories et l’entreprise.</string>
+    <string name="role_employee_desc">Saisit des opérations, factures et contacts, et ne modifie que ses propres saisies.</string>
+    <string name="role_accountant_desc">Lecture seule, avec export et journal d’audit. Idéal pour votre expert-comptable.</string>
+
+    <!-- Audit -->
+    <string name="audit_empty">Aucune activité enregistrée.</string>
+    <string name="audit_limit_note">Les 150 actions les plus récentes sont affichées.</string>
+
+    <!-- Messages et erreurs -->
+    <string name="msg_saved_offline">Enregistré hors ligne : synchronisation automatique au retour du réseau.</string>
+    <string name="err_generic">Une erreur est survenue. Réessayez.</string>
+    <string name="err_network">Pas de connexion réseau. Vérifiez votre connexion et réessayez.</string>
+    <string name="err_permission">Vous n’avez pas l’autorisation d’effectuer cette action.</string>
+    <string name="err_precondition">Configuration Firebase incomplète (index manquant). Déployez firestore.indexes.json.</string>
+    <string name="err_credentials">Email ou mot de passe incorrect.</string>
+    <string name="err_email_in_use">Un compte existe déjà avec cette adresse email.</string>
+    <string name="err_weak_password">Mot de passe trop faible.</string>
+    <string name="err_not_signed_in">Vous n’êtes pas connecté.</string>
+    <string name="err_no_access">Vous n’avez plus accès à cette entreprise.</string>
+    <string name="err_not_found">Cet élément n’existe plus.</string>
+    <string name="err_online_required">Cette action nécessite une connexion réseau.</string>
+    <string name="err_invites_load">Impossible de charger les invitations. Vérifiez que les index Firestore sont déployés.</string>
+    <string name="err_name_required">Saisissez un nom (2 caractères minimum).</string>
+    <string name="err_email_invalid">Adresse email invalide.</string>
+    <string name="err_password_short">8 caractères minimum.</string>
+    <string name="err_password_required">Saisissez votre mot de passe.</string>
+    <string name="err_amount_invalid">Montant invalide.</string>
+    <string name="err_amount_range">Le montant doit être supérieur à zéro.</string>
+    <string name="err_category_required">Choisissez une catégorie.</string>
+    <string name="err_contact_required">Choisissez un contact.</string>
+    <string name="err_due_before_issue">L’échéance précède la date d’émission.</string>
+    <string name="err_number_offline">Hors ligne, saisissez le numéro à la main (la numérotation automatique exige le réseau).</string>
+</resources>

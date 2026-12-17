@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Images de factures (option désactivée par défaut : Cloud Storage exige le plan Blaze).
+// Chemin attendu : companies/{companyId}/invoices/{fichier}
+service firebase.storage {
+  match /b/{bucket}/o {
+    function memberDoc(cid) {
+      return firestore.get(/databases/(default)/documents/companies/$(cid)/members/$(request.auth.uid));
+    }
+    function isActiveMember(cid) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/companies/$(cid)/members/$(request.auth.uid))
+        && memberDoc(cid).data.status == 'ACTIVE';
+    }
+    function canWrite(cid) {
+      return isActiveMember(cid) && memberDoc(cid).data.role in ['owner', 'admin', 'employee'];
+    }
+
+    match /companies/{cid}/invoices/{file} {
+      allow read: if isActiveMember(cid);
+      allow create, update: if canWrite(cid)
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if canWrite(cid);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

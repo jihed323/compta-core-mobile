@@ -1,0 +1,340 @@
+rules_version = '2';
+
+// Compta-Core Mobile : règles de sécurité Firestore.
+// Le rôle de chaque utilisateur est lu dans companies/{cid}/members/{uid} (source de vérité côté serveur).
+// Rôles : owner (gérant) · admin · employee · accountant (comptable, lecture seule + export + audit).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------ fonctions communes
+
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function myEmail()  { return request.auth.token.email.lower(); }
+
+    function companyPath(cid) { return /databases/$(database)/documents/companies/$(cid); }
+    function memberPath(cid, uid) { return /databases/$(database)/documents/companies/$(cid)/members/$(uid); }
+
+    // Membre actif de l'entreprise ?
+    function isMember(cid) {
+      return signedIn()
+        && exists(memberPath(cid, request.auth.uid))
+        && get(memberPath(cid, request.auth.uid)).data.status == 'ACTIVE';
+    }
+    function myRole(cid) { return get(memberPath(cid, request.auth.uid)).data.role; }
+    function hasRole(cid, roles) { return isMember(cid) && myRole(cid) in roles; }
+
+    function isManager(cid)  { return hasRole(cid, ['owner', 'admin']); }
+    function isWriter(cid)   { return hasRole(cid, ['owner', 'admin', 'employee']); }
+
+    // Un employé ne modifie que ses propres saisies ; gérant et administrateur modifient tout.
+    function canEditEntry(cid, creatorUid) {
+      return isManager(cid) || (hasRole(cid, ['employee']) && creatorUid == request.auth.uid);
+    }
+
+    function validAmount(v) {
+      return v is int && v > 0 && v <= 900000000000000;
+    }
+    function optString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // ------------------------------------------------------------------ profil utilisateur
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt']);
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------ requêtes de groupe
+    // « Mes entreprises » : collectionGroup('members').whereEqualTo('userId', uid)
+    // « Mes invitations » : collectionGroup('invitations').whereEqualTo('email', monEmail)
+    match /{path=**}/members/{memberId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+    match /{path=**}/invitations/{inviteId} {
+      allow read: if verified() && resource.data.email == myEmail();
+    }
+
+    // ------------------------------------------------------------------ entreprise
+
+    match /companies/{cid} {
+
+      allow read: if isMember(cid);
+
+      // Création : le créateur devient le gérant (le document membre est créé dans le même batch).
+      allow create: if verified()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'address', 'phone', 'taxId', 'currency',
+                                                  'ownerUid', 'openingBalanceMinor', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+        && request.resource.data.currency in ['TND', 'EUR', 'USD', 'MAD', 'DZD', 'LYD', 'GBP', 'CAD']
+        && request.resource.data.openingBalanceMinor is int
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if
+        // informations générales : gérant ou administrateur (devise, créateur et date immuables)
+        (isManager(cid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'address', 'phone', 'taxId', 'openingBalanceMinor'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+          && request.resource.data.openingBalanceMinor is int)
+        ||
+        // transfert de propriété : seul le gérant actuel, vers un membre qui devient 'owner' dans le même batch
+        (resource.data.ownerUid == request.auth.uid
+          && hasRole(cid, ['owner'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid'])
+          && request.resource.data.ownerUid != request.auth.uid
+          && getAfter(memberPath(cid, request.resource.data.ownerUid)).data.role == 'owner'
+          && getAfter(memberPath(cid, request.auth.uid)).data.role == 'admin');
+
+      allow delete: if false;
+
+      // -------------------------------------------------------------- membres
+      match /members/{uid} {
+
+        // Chacun peut lire son propre document (même suspendu, pour savoir pourquoi l'accès est coupé).
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow read: if isMember(cid);
+
+        // 1) Le gérant s'ajoute lui-même en créant l'entreprise (elle n'existait pas avant ce batch).
+        // 2) Une personne invitée accepte une invitation valable (rôle imposé par l'invitation).
+        allow create: if verified() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['userId', 'name', 'email', 'role', 'status',
+                                                    'invitedBy', 'companyName', 'joinedAt'])
+          && request.resource.data.userId == uid
+          && request.resource.data.status == 'ACTIVE'
+          && request.resource.data.joinedAt == request.time
+          && (
+            (!exists(companyPath(cid))
+              && request.resource.data.role == 'owner'
+              && getAfter(companyPath(cid)).data.ownerUid == uid)
+            ||
+            (exists(companyPath(cid))
+              && request.resource.data.role != 'owner'
+              && exists(/databases/$(database)/documents/companies/$(cid)/invitations/$(myEmail()))
+              && get(/databases/$(database)/documents/companies/$(cid)/invitations/$(myEmail())).data.status == 'PENDING'
+              && get(/databases/$(database)/documents/companies/$(cid)/invitations/$(myEmail())).data.expiresAt > request.time
+              && get(/databases/$(database)/documents/companies/$(cid)/invitations/$(myEmail())).data.role
+                   == request.resource.data.role)
+          );
+
+        // Changement de rôle / suspension : seuls 'role' et 'status' peuvent changer.
+        allow update: if isManager(cid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status'])
+          && request.resource.data.role in ['owner', 'admin', 'employee', 'accountant']
+          && request.resource.data.status in ['ACTIVE', 'DISABLED']
+          && (
+            // le gérant gère tous les autres membres ; l'administrateur gère employés et comptables
+            (hasRole(cid, ['owner']) && uid != request.auth.uid
+               && resource.data.role != 'owner' && request.resource.data.role != 'owner')
+            ||
+            (hasRole(cid, ['admin'])
+               && resource.data.role in ['employee', 'accountant']
+               && request.resource.data.role in ['employee', 'accountant'])
+            ||
+            // transfert de propriété : la cible devient 'owner', le gérant sortant devient 'admin'
+            (hasRole(cid, ['owner'])
+               && request.resource.data.role == 'owner'
+               && getAfter(companyPath(cid)).data.ownerUid == uid)
+            ||
+            (hasRole(cid, ['owner']) && uid == request.auth.uid
+               && request.resource.data.role == 'admin'
+               && getAfter(companyPath(cid)).data.ownerUid != uid)
+          );
+
+        // Retrait d'un membre, ou départ volontaire (jamais pour le gérant).
+        allow delete: if (hasRole(cid, ['owner']) && resource.data.role != 'owner')
+          || (hasRole(cid, ['admin']) && resource.data.role in ['employee', 'accountant'])
+          || (signedIn() && request.auth.uid == uid && resource.data.role != 'owner');
+      }
+
+      // -------------------------------------------------------------- invitations (id = email en minuscules)
+      match /invitations/{email} {
+        allow read: if isManager(cid);
+
+        allow create, update: if isManager(cid)
+          && request.resource.data.keys().hasOnly(['email', 'role', 'status', 'companyId', 'companyName',
+                                                    'invitedBy', 'invitedByName', 'createdAt', 'expiresAt',
+                                                    'acceptedAt'])
+          && request.resource.data.email == email
+          && request.resource.data.companyId == cid
+          && request.resource.data.invitedBy == request.auth.uid
+          && request.resource.data.status in ['PENDING', 'REVOKED']
+          && request.resource.data.role in (hasRole(cid, ['owner']) ? ['admin', 'employee', 'accountant']
+                                                                    : ['employee', 'accountant']);
+
+        // La personne invitée ferme l'invitation en l'acceptant (batch avec la création de son document membre).
+        allow update: if verified() && email == myEmail()
+          && resource.data.status == 'PENDING'
+          && resource.data.expiresAt > request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedAt'])
+          && request.resource.data.status == 'ACCEPTED'
+          && request.resource.data.acceptedAt == request.time
+          && existsAfter(memberPath(cid, request.auth.uid));
+
+        allow delete: if isManager(cid);
+      }
+
+      // -------------------------------------------------------------- contacts
+      match /contacts/{id} {
+        allow read: if isMember(cid);
+        allow create: if isWriter(cid)
+          && request.resource.data.keys().hasOnly(['name', 'type', 'phone', 'email', 'address', 'taxId',
+                                                    'notes', 'createdBy', 'createdAt'])
+          && request.resource.data.type in ['CLIENT', 'SUPPLIER']
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+        allow update: if isWriter(cid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'type', 'phone', 'email', 'address', 'taxId', 'notes'])
+          && request.resource.data.type in ['CLIENT', 'SUPPLIER']
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120;
+        allow delete: if isManager(cid);
+      }
+
+      // -------------------------------------------------------------- catégories
+      match /categories/{id} {
+        allow read: if isMember(cid);
+        allow create, update: if isManager(cid)
+          && request.resource.data.keys().hasOnly(['name', 'type'])
+          && request.resource.data.type in ['INCOME', 'EXPENSE']
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80;
+        allow delete: if isManager(cid);
+      }
+
+      // -------------------------------------------------------------- transactions
+      match /transactions/{id} {
+        allow read: if isMember(cid);
+
+        allow create: if isWriter(cid)
+          && request.resource.data.keys().hasOnly(['type', 'amountMinor', 'date', 'categoryId', 'categoryName',
+                                                    'description', 'contactId', 'contactName', 'invoiceId',
+                                                    'updatedAt', 'createdBy', 'createdByName', 'createdAt'])
+          && request.resource.data.type in ['INCOME', 'EXPENSE']
+          && validAmount(request.resource.data.amountMinor)
+          && request.resource.data.date is timestamp
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && optString(request.resource.data, 'description', 500)
+          // une opération liée à une facture porte l'identifiant déterministe inv_<factureId>
+          && (!('invoiceId' in request.resource.data) || request.resource.data.invoiceId == null
+              || id == 'inv_' + request.resource.data.invoiceId);
+
+        allow update: if canEditEntry(cid, resource.data.createdBy)
+          && resource.data.get('invoiceId', null) == null
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['type', 'amountMinor', 'date', 'categoryId', 'categoryName', 'description',
+                         'contactId', 'contactName', 'updatedAt'])
+          && request.resource.data.type in ['INCOME', 'EXPENSE']
+          && validAmount(request.resource.data.amountMinor)
+          && request.resource.data.date is timestamp
+          && optString(request.resource.data, 'description', 500);
+
+        // Suppression : gérant / administrateur. Une opération liée à une facture ne disparaît que
+        // quand le paiement est annulé (la facture repasse alors en attente dans le même batch).
+        allow delete: if isManager(cid)
+          && (resource.data.get('invoiceId', null) == null
+              || getAfter(/databases/$(database)/documents/companies/$(cid)/invoices/$(resource.data.invoiceId))
+                   .data.status == 'PENDING');
+      }
+
+      // -------------------------------------------------------------- factures
+      match /invoices/{id} {
+        allow read: if isMember(cid);
+
+        allow create: if isWriter(cid)
+          && request.resource.data.keys().hasOnly(['number', 'contactId', 'contactName', 'contactType',
+                                                    'amountMinor', 'issueDate', 'dueDate', 'notes', 'imageUrl',
+                                                    'imagePath', 'updatedAt', 'status', 'createdBy',
+                                                    'createdByName', 'createdAt'])
+          && request.resource.data.status == 'PENDING'
+          && request.resource.data.contactType in ['CLIENT', 'SUPPLIER']
+          && validAmount(request.resource.data.amountMinor)
+          && request.resource.data.issueDate is timestamp
+          && request.resource.data.dueDate is timestamp
+          && request.resource.data.number is string && request.resource.data.number.size() > 0
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if
+          // modification d'une facture en attente (une facture payée est verrouillée)
+          (canEditEntry(cid, resource.data.createdBy)
+            && resource.data.status == 'PENDING' && request.resource.data.status == 'PENDING'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['number', 'contactId', 'contactName', 'contactType', 'amountMinor', 'issueDate',
+                           'dueDate', 'notes', 'imageUrl', 'imagePath', 'updatedAt'])
+            && request.resource.data.contactType in ['CLIENT', 'SUPPLIER']
+            && validAmount(request.resource.data.amountMinor))
+          ||
+          // paiement : l'opération de trésorerie liée est créée dans le même batch
+          (canEditEntry(cid, resource.data.createdBy)
+            && resource.data.status == 'PENDING' && request.resource.data.status == 'PAID'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'updatedAt'])
+            && request.resource.data.paidAt is timestamp
+            && existsAfter(/databases/$(database)/documents/companies/$(cid)/transactions/$('inv_' + id)))
+          ||
+          // annulation du paiement : gérant / administrateur uniquement
+          (isManager(cid)
+            && resource.data.status == 'PAID' && request.resource.data.status == 'PENDING'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'updatedAt'])
+            && !existsAfter(/databases/$(database)/documents/companies/$(cid)/transactions/$('inv_' + id)))
+          ||
+          // annulation de la facture
+          (canEditEntry(cid, resource.data.createdBy)
+            && resource.data.status == 'PENDING' && request.resource.data.status == 'CANCELLED'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']));
+
+        allow delete: if canEditEntry(cid, resource.data.createdBy) && resource.data.status != 'PAID';
+      }
+
+      // -------------------------------------------------------------- numérotation des factures
+      match /counters/{name} {
+        allow read: if isMember(cid);
+        allow create, update: if isWriter(cid)
+          && name == 'invoice'
+          && request.resource.data.keys().hasOnly(['next'])
+          && request.resource.data.next is int && request.resource.data.next >= 1;
+        allow delete: if false;
+      }
+
+      // -------------------------------------------------------------- totaux cumulés
+      // Limite connue : un client malveillant ayant le droit d'écrire pourrait fausser ces totaux sans
+      // créer d'opération. Le journal d'audit et le bouton « Recalculer » (agrégation serveur) permettent de le détecter.
+      match /stats/{doc} {
+        allow read: if isMember(cid);
+        allow create, update: if isWriter(cid)
+          && doc == 'summary'
+          && request.resource.data.keys().hasOnly(['incomeMinor', 'expenseMinor', 'updatedAt'])
+          && request.resource.data.incomeMinor is int
+          && request.resource.data.expenseMinor is int;
+        allow delete: if false;
+      }
+
+      // -------------------------------------------------------------- journal d'audit (immuable)
+      match /auditLogs/{id} {
+        allow read: if hasRole(cid, ['owner', 'admin', 'accountant']);
+        allow create: if isMember(cid)
+          && request.resource.data.keys().hasOnly(['actorUid', 'actorName', 'action', 'entity', 'entityId',
+                                                    'summary', 'at'])
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.summary is string && request.resource.data.summary.size() <= 600;
+        allow update, delete: if false;
+      }
+    }
+
+    // Tout le reste est interdit.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
