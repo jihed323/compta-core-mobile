@@ -22,4 +22,4 @@ Android app for small-business financial management. Individual university proje
 5. Sync Gradle and run on an emulator or device.
 
 ## Screenshots
-_Coming soon_
+<img src="docs/login.png" width="240"> <img src="docs/dashboard.png" width="240"> <img src="docs/invoices.png" width="240">
